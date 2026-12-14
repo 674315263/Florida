@@ -28,14 +28,8 @@ jobs:
         with:
           github-token: ${{secrets.GITHUB_TOKEN}}
           script: |
-            const releaseResponse = await github.repos.getLatestRelease({
-              owner: 'frida',
-              repo: 'frida',
-            })
-            const {
-              data: { tag_name: ver }
-            } = releaseResponse;
-            core.setOutput('FRIDA_VERSION', ver);
+            // Florida fork: pin to 16.7.19 so patches apply cleanly
+            core.setOutput('FRIDA_VERSION', '16.7.19');
 
       - name: Split Repository Name
         id: split_name
@@ -53,7 +47,7 @@ jobs:
           script: |
             try {
               const releaseVersion = '${{ steps.pullFridaLatestRelease.outputs.FRIDA_VERSION }}'
-              const releaseResponse = await github.repos.getReleaseByTag({
+              const releaseResponse = await github.rest.repos.getReleaseByTag({
                 owner: '${{ steps.split_name.outputs.owner }}',
                 repo: '${{ steps.split_name.outputs.repo }}',
                 tag: releaseVersion
@@ -197,7 +191,7 @@ jobs:
         script: |
           try {
             const releaseVersion = '${{ needs.check_version.outputs.FRIDA_VERSION }}'
-            const releaseResponse = await github.repos.getReleaseByTag({
+            const releaseResponse = await github.rest.repos.getReleaseByTag({
               owner: '${{ steps.split_name.outputs.owner }}',
               repo: '${{ steps.split_name.outputs.repo }}',
               tag: releaseVersion
